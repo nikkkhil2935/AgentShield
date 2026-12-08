@@ -1,0 +1,28 @@
+name: IntentBastion nightly live contract (opt-in)
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: intentbastion-nightly-contract
+  cancel-in-progress: false
+jobs:
+  contract:
+    if: github.ref == 'refs/heads/main' && vars.INTENTBASTION_NIGHTLY_LIVE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile
+      - name: One synthetic provider contract request
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: pnpm exec tsx evals/phase3/contract.ts
