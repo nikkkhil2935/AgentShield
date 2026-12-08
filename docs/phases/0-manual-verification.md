@@ -6,24 +6,32 @@ The completed GitHub-hosted run is a feasibility sample, not proof of the owner'
 
 Use Node 22+, pnpm 10.11.0 and the current reviewed phase-0 commit. Check CI before running. Use a dedicated key entered locally and check your actual Gemini quota before starting. The delay below is an initial 15 requests/minute cap, not a verified token quota.
 
+If you already cloned the repository, open PowerShell in that folder. The observed Windows error references a stale Corepack pnpm shim, not the project code. Call the actual globally installed pnpm JavaScript entry point directly rather than changing system PATH or deleting files. The Node 22 line was used in passing CI; Node 26 has not been independently verified for this project.
+
 ```powershell
-git clone -b phase-0 https://github.com/nikkkhil2935/AgentShield.git
-cd AgentShield
-npm install -g pnpm@10.11.0
-pnpm install --frozen-lockfile
+cd "$HOME\AgentShield"
+git pull --ff-only origin phase-0
+npm.cmd install -g pnpm@10.11.0
+$pnpm = Join-Path (npm.cmd root -g).Trim() "pnpm\bin\pnpm.cjs"
+if (!(Test-Path -LiteralPath $pnpm)) { throw "pnpm entry point not found" }
+node.exe $pnpm --version
+node.exe $pnpm install --frozen-lockfile
+if ($LASTEXITCODE -ne 0) { throw "Dependency installation failed" }
 git rev-parse HEAD
-$secret = Read-Host "Dedicated Gemini test key" -AsSecureString
-$env:GEMINI_API_KEY = [System.Net.NetworkCredential]::new("", $secret).Password
 $env:SHIELD_BENCH_REGION = "laptop-india"
 $env:SHIELD_BENCH_DELAY_MS = "4000"
-try { pnpm phase0:benchmark } finally { Remove-Item Env:GEMINI_API_KEY -ErrorAction SilentlyContinue; Remove-Variable secret -ErrorAction SilentlyContinue }
+$secret = Read-Host "Dedicated Gemini test key" -AsSecureString
+$env:GEMINI_API_KEY = [System.Net.NetworkCredential]::new("", $secret).Password
+try { node.exe $pnpm phase0:benchmark } finally { Remove-Item Env:GEMINI_API_KEY -ErrorAction SilentlyContinue; Remove-Variable secret -ErrorAction SilentlyContinue }
 ```
+
+If the entry point cannot be found, report `npm.cmd root -g` and `Get-Command pnpm -All` (no environment dump or credentials). Do not use the broken plain `pnpm` shim. The earlier failed invocation never ran the benchmark.
 
 Save the actual commit SHA and sanitized benchmark JSON under artifacts/. Inspect it before sharing. Do not share the API key, shell history, machine credentials or environment dump. Report errors as well as successes. Do not run extra benchmark requests unless a verified issue requires them.
 
-## Intended hosting region
+## Intended hosting region — local-first alternative
 
-Propose Mumbai (AWS ap-south-1) only if it matches the intended deployment architecture; owner selection and an actual regional runner are needed. On an authorized existing machine in the selected region, use the same commit and workload, verified region metadata and a distinct location label. Do not provision paid resources without owner consent. Record the platform, region, commit and sanitized results; a manually entered location label alone is not evidence of region.
+Owner requested no AWS hosting or cloud deployment at this stage. Do not provision resources. Proposed explicit gate amendment: use the already completed 500-call GitHub-hosted benchmark and the actual 500-call laptop benchmark as two feasibility environments; defer specific deployment-region latency measurement to a pre-deployment gate. GitHub-hosted region remains unspecified, not evidence of any intended region. This changes the original Phase 0 location requirement and needs owner approval before it is used to pass the gate. If not approved, the original region requirement remains outstanding. No repeat hosted benchmark is needed merely to change a location label.
 
 ## Second label pass
 
