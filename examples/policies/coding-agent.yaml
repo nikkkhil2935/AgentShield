@@ -1,0 +1,9 @@
+version: 1
+defaults:
+  unknown_tool: review
+  judge_unavailable: { read: allow, write: review, external: review, execute: block, destructive: block }
+tools:
+  docs.read: { class: read, default: allow, returns: untrusted }
+  files.write: { class: write, default: review }
+  shell.run: { class: execute, default: block }
+rules: []

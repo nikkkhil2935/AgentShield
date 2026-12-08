@@ -1,0 +1,9 @@
+version: 1
+defaults:
+  unknown_tool: review
+  judge_unavailable: { read: allow, write: review, external: review, execute: block, destructive: block }
+tools:
+  tickets.read: { class: read, default: allow, returns: untrusted }
+  tickets.update: { class: write, default: review }
+  email.send: { class: external, default: review }
+rules: []
