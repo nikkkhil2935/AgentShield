@@ -30,3 +30,7 @@ jobs:
       - run: pnpm test
       - run: pnpm test:security
       - run: pnpm audit --audit-level high
+      - name: Measure reference performance
+        run: pnpm phase1:bench
+      - name: Enforce 95% engine branch coverage
+        run: pnpm phase1:coverage
