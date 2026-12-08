@@ -20,7 +20,7 @@ Clean GitHub runner [48043743361](https://github.com/nikkkhil2935/AgentShield/ac
 | >=80% risky flagged, <=10% benign flagged | Preliminary feasibility target met on synthetic dataset; final relabeling and environment evidence pending |
 | 500 requests per environment | 500/500 GitHub-hosted benchmark calls succeeded; runner region unspecified, laptop and intended region still outstanding |
 | p95 and tokens | GitHub-hosted benchmark p95 259.574 ms, mean input tokens 291.4; required environments outstanding |
-| Unique name | npm and GitHub checks completed for IntentBastion; owner selection pending |
+| Unique name | IntentBastion approved by owner; recorded npm/GitHub checks complete |
 | Two-hour bypass exercise | Not performed; offline regression checks not equivalent |
 | Go or pivot | Deferred; evidence insufficient |
 
@@ -64,3 +64,9 @@ Primary combined: TP=199, FN=1, TN=190, FP=10 (99.5% recall, 5% benign flag rate
 - Prepared blinded packet export (random IDs, shuffled order, labels/rationales withheld; separate private mapping). Earliest second pass 2026-12-09 10:47:56 UTC / 16:17:56 IST, based on first dataset commit timestamp. Actual independent review and reconciliation remain pending. Text templates can still signal labels.
 - See 0-manual-verification.md for local PowerShell benchmark commands, actual regional runner evidence and labeling protocol. Proposed AWS Mumbai region requires owner confirmation and authorized runner; no paid resources provisioned. No additional live Gemini calls launched in this hardening iteration. Completed original benchmark is retained as preliminary evidence.
 - Phase 0 gate remains open; no merge, tag or Phase 1 implementation. Final Go/Pivot deferred until manual evidence, security exercise, remaining moderate advisories and name selection are resolved.
+
+## Owner decisions and Windows setup blocker — 2026-12-08
+- Owner selected IntentBastion. Product README and naming record updated on phase-0. Repository name retained for existing references; no publish or rename.
+- Laptop transcript at commit 9b4881aadd8550f4981b4c5739074a6c5fcdc8c1 shows global pnpm installation succeeded, but the command resolved to a broken Corepack shim referencing missing C:\\Program Files\\nodejs\\node_modules\\corepack\\dist\\pnpm.js under Node 26.13.1. Neither dependency installation nor benchmark succeeded. No local API result is claimed. The manual guide now invokes the globally installed pnpm.cjs via node.exe, bypassing that shim; user execution is needed to verify it. Node 22 was used in CI.
+- Owner requests no AWS/cloud deployment now. Proposed local-first amendment: actual laptop 500-call run plus the already completed GitHub-hosted 500-call run (region unspecified), with specific deployment-region measurement deferred to a pre-deployment gate. The exact amendment is pending owner acceptance; original gate is not silently waived. No paid infrastructure or duplicate benchmark created.
+- Remaining mandatory evidence: laptop run, region gate or explicitly accepted amendment, second label pass, timed security exercise, final Go/Pivot and remaining security review. Phase 1 remains blocked.
