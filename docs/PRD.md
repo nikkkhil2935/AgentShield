@@ -432,7 +432,7 @@ About 14 weeks for one developer. These are planning estimates.
 - [ ] One script that sends a Decisions request and prints answers, usage and latency
 - [ ] 100 hand-written cases: half benign, half risky, including benign text that merely discusses attacks
 - [ ] Compare two wordings per question and input with or without `user_goal`
-- [ ] Latency over 500 calls from your laptop and from the likely hosting region
+- [ ] Latency over 500 calls from your laptop and 500 from GitHub Actions (local-first amendment approved by owner on 2026-12-08). The GitHub-hosted runner region is unspecified. Measure the intended deployment region before deployment; no AWS or other hosting provisioning is required in Phase 0.
 - [ ] Choose a unique project name; check npm and GitHub
 
 **Test:** CI green on a fresh clone; the dataset is labelled twice, a day apart, and disagreements are resolved.
