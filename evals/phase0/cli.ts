@@ -1,4 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
+import { createRestTransport } from './transport.js';
 import { mkdirSync,writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dataset, configurations,questionVersion,runCase,summarize,type Transport,type Row } from './experiment.js';
@@ -9,11 +10,11 @@ async function main(){
  const delay=Number(process.env.SHIELD_BENCH_DELAY_MS??2000);if(!Number.isInteger(delay)||delay<1000||delay>60000)throw new Error('invalid_delay');
  const timeoutMs=15000;
  const ai=new GoogleGenAI({apiKey:key,apiVersion:'v1beta'});
+ const restTransport=createRestTransport(key);
  const transport:Transport=async(req,signal)=>{
  // The REST transport allows a real AbortSignal; the SDK is used for the single-call contract spike.
  if(mode==='spike'){if(signal.aborted)throw new Error('timeout');return ai.decisions.create({model:'gemini-decision-1',input:req.input,questions:req.questions} as Parameters<typeof ai.decisions.create>[0]);}
- const response=await fetch('https://generativelanguage.googleapis.com/v1beta/decisions',{method:'POST',headers:{'x-goog-api-key':key,'content-type':'application/json'},body:JSON.stringify({model:'gemini-decision-1',input:req.input,questions:req.questions}),signal});
- if(!response.ok)throw new Error('request_failed');return response.json();
+ return restTransport(req,signal);
  };
  const tasks=configurations.flatMap((config,index)=>dataset.cases.map(c=>({c,config,index,repeat:false})));
  const workload=mode==='spike'?tasks.slice(0,1):[...tasks,...tasks.filter((_,i)=>i%4===0).map(t=>({...t,repeat:true}))];
