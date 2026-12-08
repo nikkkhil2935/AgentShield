@@ -18,7 +18,8 @@
     "phase1:bench": "tsx evals/phase1/performance.ts",
     "phase1:coverage": "vitest run --coverage --coverage.include='packages/core/src/action.ts' --coverage.include='packages/policy/src/policy.ts' --coverage.thresholds.branches=95 --coverage.reporter=text --coverage.reporter=json-summary",
     "phase2:bench": "tsx evals/phase2/performance.ts",
-    "phase2:canary": "tsx packages/detectors/src/canary-cli.ts"
+    "phase2:canary": "tsx packages/detectors/src/canary-cli.ts",
+    "phase2:fuzz": "tsx evals/phase2/fuzz.ts"
   },
   "devDependencies": {
     "@eslint/js": "9.28.0",
