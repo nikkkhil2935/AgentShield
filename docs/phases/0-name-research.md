@@ -1,0 +1,3 @@
+# Preliminary naming research — 2026-12-08
+
+AgentShield remains a codename because the PRD identifies existing projects. ActionWard is rejected because an existing GitHub Actions security scanner uses the name (github.com/jay-tank/actionward). Exact GitHub repository-name searches for IntentBastion and ActProven returned no accessible matches; public search did not surface relevant exact software matches. npm registry lookups could not be verified (local DNS failure and unavailable web registry endpoints). Recommend IntentBastion for further verification, not as a confirmed available name. No trademark clearance or owner selection yet. Naming gate remains open.
