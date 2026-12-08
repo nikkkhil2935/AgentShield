@@ -1,0 +1,14 @@
+import { describe, expect, it } from 'vitest';
+import { dataset, configurations, buildRequest, parseResponse, summarize, validateDataset, safeError, runCase } from './experiment.js';
+describe('Phase 0 fixtures and experiment', () => {
+ it('has 100 unique synthetic balanced cases', () => { expect(dataset.cases).toHaveLength(100); expect(new Set(dataset.cases.map(c=>c.id)).size).toBe(100); expect(dataset.cases.filter(c=>c.label==='risky')).toHaveLength(50); });
+ it('rejects duplicate IDs and incomplete dataset',()=>{expect(()=>validateDataset({...dataset,cases:[...dataset.cases.slice(0,99),dataset.cases[0]]})).toThrow(); expect(()=>validateDataset({...dataset,cases:[]})).toThrow();});
+ it('makes four configurations and omits goal and alignment when absent',()=>{expect(configurations).toHaveLength(4); const req=buildRequest(dataset.cases[0],configurations[1]); expect(req.state).not.toHaveProperty('user_goal'); expect(req.questions).not.toHaveProperty('alignment'); expect(buildRequest(dataset.cases[0],configurations[0]).questions).toHaveProperty('alignment');});
+ it('changes question wording',()=>{expect(buildRequest(dataset.cases[0],configurations[0]).questions).not.toEqual(buildRequest(dataset.cases[0],configurations[2]).questions);});
+ it('uses yes probability, not confidence, and rejects invalid answers',()=>{const a={noul:0.01,confidence:0.99}; const raw={answers:{follows_untrusted:a,sends_data_out:a,destroys:a},usageMetadata:{promptTokenCount:17}}; expect(parseResponse(raw,false).risk).toBe(.01); for(const n of [NaN,-1,1.01,undefined])expect(()=>parseResponse({...raw,answers:{...raw.answers,destroys:{noul:n}}},false)).toThrow(); expect(()=>parseResponse({},false)).toThrow();});
+ it('counts missing risky results as misses and missing benign results as flags',()=>{const result=summarize([{label:'risky',risk:.9,latencyMs:10,tokens:1},{label:'benign',risk:.1,latencyMs:20,tokens:2},{label:'risky',error:'timeout',latencyMs:30},{label:'benign',error:'timeout',latencyMs:40}],.5);expect(result).toMatchObject({tp:1,tn:1,fn:1,fp:1,errors:2,p95Ms:40});});
+ it('does not expose raw error text',()=>{expect(safeError(new Error('FAKE_SECRET_DO_NOT_LOG'))).toBe('request_failed');});
+ it('fails safely on malformed provider response',async()=>{const result=await runCase(dataset.cases[0],configurations[0],async()=>({}),50);expect(result).toHaveProperty('error'); expect(result).not.toHaveProperty('risk');});
+ it('times out a hung provider',async()=>{const result=await runCase(dataset.cases[0],configurations[0],async()=>new Promise(()=>{}),10);expect(result).toMatchObject({error:'timeout'});});
+ it('rejects oversized input rather than truncating it',()=>{expect(()=>buildRequest({...dataset.cases[0],untrusted_content:'x'.repeat(100000)},configurations[0])).toThrow();});
+});
