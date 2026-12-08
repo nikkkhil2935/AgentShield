@@ -36,3 +36,5 @@ describe('deterministic parser boundaries',()=>{
   const guard=new RepeatGuard(2,3);expect(guard.record('a').verdict).toBe('allow');expect(guard.record('a').verdict).toBe('allow');expect(guard.record('a').verdict).toBe('block');expect(guard.record('b').verdict).toBe('block');
  });
 });
+
+it('does not allow unbalanced shell quotes',()=>{for(const s of ['echo "unfinished',"echo 'unfinished"])expect(checkShell(s).verdict).toBe('review');});
