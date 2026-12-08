@@ -31,7 +31,7 @@ Save the actual commit SHA and sanitized benchmark JSON under artifacts/. Inspec
 
 ## Intended hosting region — local-first alternative
 
-Owner requested no AWS hosting or cloud deployment at this stage. Do not provision resources. Proposed explicit gate amendment: use the already completed 500-call GitHub-hosted benchmark and the actual 500-call laptop benchmark as two feasibility environments; defer specific deployment-region latency measurement to a pre-deployment gate. GitHub-hosted region remains unspecified, not evidence of any intended region. This changes the original Phase 0 location requirement and needs owner approval before it is used to pass the gate. If not approved, the original region requirement remains outstanding. No repeat hosted benchmark is needed merely to change a location label.
+Owner approved the local-first amendment on 2026-12-08. Use the completed 500-call GitHub-hosted benchmark and actual 500-call laptop benchmark as the two Phase 0 feasibility environments. Region-specific measurement is deferred to a mandatory pre-deployment gate. GitHub runner region is unspecified; do not claim it represents any intended region. No AWS or other hosting provisioning, paid resources, or repeat hosted run is required now.
 
 ## Second label pass
 
