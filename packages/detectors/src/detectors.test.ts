@@ -41,3 +41,20 @@ describe('bounded redaction',()=>{
   expect(combineVerdict('block',scanArguments({},opts))).toBe('block');
  });
 });
+
+describe('evasive sensitive field fixtures',()=>{
+ it('redacts numeric personal identifiers and normalized credential keys',()=>{
+  const r=scanArguments({number:4111111111111111,'pаssword':'synthetic-value'},opts);
+  expect(r.verdict).toBe('block');expect(JSON.stringify(r)).not.toContain('4111111111111111');expect(JSON.stringify(r)).not.toContain('synthetic-value');
+ });
+ it('normalizes fullwidth canary spelling and detects odd-case key prefixes',()=>{
+  const full=fake.replace(/[A-Za-z0-9]/g,c=>String.fromCharCode(c.charCodeAt(0)+0xFEE0));
+  expect(scanArguments({text:full},opts).verdict).toBe('block');
+  expect(scanArguments({text:'GHP_'+'X'.repeat(36)},opts).verdict).toBe('block');
+ });
+ it('redacts nested encoded credentials and reuses placeholders across distinct fields',()=>{
+  const secret='ghp_'+'X'.repeat(36);const encoded=Buffer.from(Buffer.from(secret).toString('hex')).toString('base64');
+  const r=scanArguments({a:{text:secret},b:{text:encoded}},opts);
+  expect(r.verdict).toBe('block');expect(r.redacted).toEqual({a:{text:'[SECRET_1]'},b:{text:'[SECRET_1]'}});
+ });
+});
