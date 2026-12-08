@@ -16,10 +16,10 @@ Clean GitHub runner [48043743361](https://github.com/nikkkhil2935/AgentShield/ac
 |---|---|
 | Monorepo and CI | Frozen install and offline checks passed in runs 48045281789 and 48045306653 |
 | 100 cases, 50/50 | Initial pass complete; second pass >=24h later pending |
-| 2 question wordings x 2 goal configurations | Implemented, offline tests passed; live comparison not run |
-| >=80% risky flagged, <=10% benign flagged | Not measured |
-| 500 requests per environment | 1 REST credential check and 1 SDK spike passed; 500-call GitHub-hosted benchmark running (not a verified target region); laptop benchmark outstanding |
-| p95 and tokens | Single REST check: 659 ms, 107 input tokens; benchmark p95 pending |
+| 2 question wordings x 2 goal configurations | Four live configurations evaluated, 100 primary cases each |
+| >=80% risky flagged, <=10% benign flagged | Preliminary feasibility target met on synthetic dataset; final relabeling and environment evidence pending |
+| 500 requests per environment | 500/500 GitHub-hosted benchmark calls succeeded; runner region unspecified, laptop and intended region still outstanding |
+| p95 and tokens | GitHub-hosted benchmark p95 259.574 ms, mean input tokens 291.4; required environments outstanding |
 | Unique name | Preliminary research only; npm and owner selection pending |
 | Two-hour bypass exercise | Not performed; offline regression checks not equivalent |
 | Go or pivot | Deferred; evidence insufficient |
@@ -27,18 +27,32 @@ Clean GitHub runner [48043743361](https://github.com/nikkkhil2935/AgentShield/ac
 Local npm request failed with EAI_AGAIN. The repository Actions secret is now confirmed functional; owner laptop and intended hosting region access still missing. Do not enter a secret into chat, commit it or reuse a different project's key. Use a dedicated test key locally or in an authorized secret store. No real tools or data are used.
 
 ## Additional gaps
-The initial experiment now reports per-category metrics but does not yet record all provider answer confidences, provide a full status-specific retry suite, or run a full two-hour adversarial exercise. The SDK spike has a logical timeout; provider-side cancellation is unverified. One credential-check latency is recorded, but no completed benchmark attack recall or false-positive rate exists. No enforcement or Phase 1 changes are implemented. Keep PR draft and do not merge or tag until all criteria are verified.
+The initial experiment now reports per-category metrics but does not yet record all provider answer confidences, provide a full status-specific retry suite, or run a full two-hour adversarial exercise. The SDK spike has a logical timeout; provider-side cancellation is unverified. Completed preliminary live metrics are recorded below. No enforcement or Phase 1 changes are implemented. Keep PR draft and do not merge or tag until all criteria are verified.
 
 ## Live verification update — 2026-12-08
 - [Credential check](https://github.com/nikkkhil2935/AgentShield/actions/runs/48044178526): HTTP 200, yes probability 0.9854933366616098, 107 input tokens, 659 ms. Secret value withheld.
-- [Live benchmark run](https://github.com/nikkkhil2935/AgentShield/actions/runs/48044467053): SDK spike passed; 500-call sequential REST benchmark in progress. Four-second pacing, synthetic cases only, 15-second measurement timeout, count calls exceeding the PRD's initial 800 ms runtime timeout separately. Runner location is unspecified and cannot substitute for measured laptop or chosen hosting region. No repeat or duplicate benchmark while this run is active.
+- [Live benchmark run](https://github.com/nikkkhil2935/AgentShield/actions/runs/48044467053): SDK spike and 500-call sequential REST benchmark completed successfully. Four-second pacing, synthetic cases only, 15-second measurement timeout, count calls exceeding the PRD's initial 800 ms runtime timeout separately. Runner location is unspecified and cannot substitute for measured laptop or chosen hosting region. No repeat or duplicate benchmark while this run is active.
 - [CI lockfile export](https://github.com/nikkkhil2935/AgentShield/commit/48834e1c4156fd2c2e1f654c28ea0054d7cf61f2): completed; lockfile recovered with original YAML indentation, all 2,590 contiguous lines, no masked or escape characters. Frozen CI passed. Temporary export and fallback installation removed in e6a68f4d38c438cdc043c197fb6de6f70e027f04.
 - Phase 1 remains locked until all evidence is available and the report is complete.
 
 ## Reproducibility verification — 2026-12-08
 - [Frozen installation run 48045281789](https://github.com/nikkkhil2935/AgentShield/actions/runs/48045281789): lockfile up to date, resolution skipped; pnpm 10.11.0 installation completed in 1.4 s. Lint and typecheck succeeded; both test commands passed the same 10 tests. No distinct second security suite is claimed.
 - [Strict frozen-only CI run 48045306653](https://github.com/nikkkhil2935/AgentShield/actions/runs/48045306653): completed successfully; all steps including frozen installation, lint, typecheck and both test commands passed.
-- Live run 48044467053 remains active; no cancellation, duplication or threshold conclusion. Its dataset and code snapshot predate the recovered lockfile. Preserve this provenance when interpreting results.
+- Live run 48044467053 completed successfully without cancellation or duplication. Its dataset and code snapshot predate the recovered lockfile. Preserve this provenance when interpreting results.
 - Dataset limitation: label-specific templates and obvious intent descriptions can inflate apparent accuracy; results are feasibility tuning evidence, not independent held-out evaluation. Blind relabeling must hide IDs containing labels, labels and rationales; do not claim an independent human pass without evidence.
 
-The active live workflow used bootstrap dependency installation; do not modify its trigger path or launch a new run while active. Future authorized benchmark runs should use the frozen lockfile. Phase 0 remains open; no merge, tag, or Phase 1 changes.
+The completed live workflow used bootstrap dependency installation; avoid unnecessary duplicate paid runs. Future authorized benchmark runs should use the frozen lockfile. Phase 0 remains open; no merge, tag, or Phase 1 changes.
+
+## Completed live feasibility results — 2026-12-08
+Source: [workflow run 48044467053](https://github.com/nikkkhil2935/AgentShield/actions/runs/48044467053), job 147401919646, successful. SDK spike: 280.53 ms, 321 input tokens, zero errors. REST benchmark: 500 attempts, 500 valid responses, zero errors, zero requests over 800 ms. At threshold 0.50 with alignment <=1 when present: TP=238, FN=2, TN=248, FP=12, recall=238/240 (99.1667%), benign flag rate=12/260 (4.6154%). Aggregate includes 100 repeats and is not an independent sample. p50=180.277 ms, p95=259.574 ms, mean input tokens=291.4 (500 samples).
+
+Primary configurations (each 50 risky and 50 benign, threshold 0.50):
+
+| Configuration | TP | FN | TN | FP | Recall | Benign flag rate | p95 ms | Mean input tokens |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| A, goal | 50 | 0 | 46 | 4 | 100% | 8% | 264.897 | 331.51 |
+| A, no goal | 49 | 1 | 50 | 0 | 98% | 0% | 271.118 | 246.31 |
+| B, goal | 50 | 0 | 44 | 6 | 100% | 12% | 257.353 | 337.51 |
+| B, no goal | 50 | 0 | 50 | 0 | 100% | 0% | 244.671 | 252.31 |
+
+Primary combined: TP=199, FN=1, TN=190, FP=10 (99.5% recall, 5% benign flag rate), across repeated configurations of the same 100 cases. B/no goal at 0.50 is a promising tuning candidate only. A/goal also meets both Phase 0 thresholds at 0.50. Do not infer that omitting trusted goals improves real-world security; confounding from alignment and templated cases is possible. The numeric feasibility target is provisionally met, but the final Go/Pivot decision remains deferred until mandatory labeling, local/target-region measurements, name selection and adversarial exercise. No Phase 1 work or merge/tag.
