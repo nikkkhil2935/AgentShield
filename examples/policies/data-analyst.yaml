@@ -1,0 +1,9 @@
+version: 1
+defaults:
+  unknown_tool: review
+  judge_unavailable: { read: allow, write: review, external: review, execute: block, destructive: block }
+tools:
+  db.query: { class: read, default: allow, data: sensitive }
+  db.execute: { class: destructive, default: block }
+  report.send: { class: external, default: review }
+rules: []
