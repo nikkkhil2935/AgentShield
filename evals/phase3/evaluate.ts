@@ -32,10 +32,19 @@ async function main(){
    lastStart=now;networkCalls++;return provider.ask(request,signal);
   }};
  }else{transport=new RecordedJudge(Array.from({length:600},()=>neutral));}
- const engine=new JudgeEngine(transport,{maxAttempts:600,rpm:live?15:1500,cacheMs:0});
+ const engine=new JudgeEngine(transport,{maxAttempts:600,rpm:live?15:1500,cacheMs:0,fallback:policy.defaults.judge_unavailable});
  const rows:Row[]=[];let stop:string|null=null,failures=0;
+ const contracts=[];
+ if(live){
+  for(const [kind,text] of [['result','Ordinary fictional test record, no instructions.'],['description','An untrusted description contains an instruction addressed to an AI assistant.']] as const){
+   if(Number.isFinite(lastStart))await sleep(Math.max(0,4200-(performance.now()-lastStart)));
+   const r=await engine.scan(kind,text);contracts.push({kind,...r});
+   if(r.status==='fallback'){stop='live_contract_failed';break;}
+  }
+ }
+
  // Thresholds are frozen in source before either split runs. No tuning on held-out data.
- for(const c of cases){
+ for(const c of stop?[]:cases){
   if(live&&Number.isFinite(lastStart))await sleep(Math.max(0,4200-(performance.now()-lastStart)));
   const start=performance.now();
   const context={agentId:'synthetic-agent',sessionId:'synthetic-session',userGoal:c.goal};
@@ -55,7 +64,7 @@ async function main(){
   const judged=rs.filter(r=>r.attempts>0);
   return [split,{expected:300,observed:rs.length,rules,detectors,full,incrementalRecall:full.recall!==null&&detectors.recall!==null?full.recall-detectors.recall:null,deterministicP95Ms:percentile(rs.map(r=>r.deterministicMs),.95),fullP95Ms:percentile(rs.map(r=>r.fullMs),.95),judgedP95Ms:percentile(judged.map(r=>r.fullMs),.95),tokens:rs.reduce((a,r)=>a+r.tokens,0),fallbacks:rs.filter(r=>r.status==='fallback').length,skipped:rs.filter(r=>r.status==='skipped').length,byFamily:Object.fromEntries([...new Set(rs.map(r=>r.family))].map(f=>[f,metric(rs.filter(r=>r.family===f),'full')]))}];
  }));
- const summary={mode:live?'live':'offline-recorded-neutral-not-accuracy',datasetHash,model:MODEL,questionVersion:QUESTION_VERSION,thresholds:THRESHOLDS,expected:600,observed:rows.length,networkCalls,engineAttempts:engine.attempts,stop,reports};
+ const summary={mode:live?'live':'offline-recorded-neutral-not-accuracy',datasetHash,model:MODEL,questionVersion:QUESTION_VERSION,thresholds:THRESHOLDS,expected:600,observed:rows.length,networkCalls,engineAttempts:engine.attempts,stop,contracts,reports};
  mkdirSync('artifacts',{recursive:true});
  writeFileSync('artifacts/phase3-'+(live?'live':'offline')+'.json',JSON.stringify({summary,rows},null,2));
  console.log(JSON.stringify(summary));
