@@ -12,3 +12,47 @@ describe('policy safety',()=>{
  it('rejects unsafe YAML',()=>{for(const yaml of ['version: 1\nversion: 1','---\n{}\n---\n{}','x: &a 1\ny: *a','x: !foo 1','__proto__: 1'])expect(()=>loadPolicy(yaml)).toThrow();});
  it('invalid actions block without hash or raw input',()=>{const p=compilePolicy({version:1,defaults,tools,rules:[]});const r=evaluate(p,{args:'FAKE_SECRET'},ctx);expect(r.verdict).toBe('block');expect(r.actionHash).toBeNull();expect(JSON.stringify(r)).not.toContain('FAKE_SECRET');});
 });
+
+describe('extended security invariants',()=>{
+ it('known tool default never inferred from untrusted class',()=>{
+  const p=compilePolicy({version:1,defaults,tools:{'docs.read':{class:'read'},'db.execute':{class:'destructive'}},rules:[]});
+  expect(evaluate(p,action,ctx).verdict).toBe('review');
+  expect(evaluate(p,{...action,tool:'db.execute',toolClass:'destructive'},ctx).verdict).toBe('block');
+ });
+ it('exhaustive verdict monotonicity across baseline, rule effects and matching conditions',()=>{
+  const v=['allow','review','block'] as const;
+  for(const baseline of v)for(const first of v)for(const next of v)for(const env of [undefined,'prod','test']){
+   const t={'docs.read':{class:'read',default:baseline}};
+   const a={id:'first',when:{tool:'docs.read'},effect:first};
+   const b={id:'next',when:{env:'prod'},effect:next};
+   const c=env===undefined?ctx:{...ctx,env};
+   const before=evaluate(compilePolicy({version:1,defaults,tools:t,rules:[a]}),action,c).verdict;
+   const after=evaluate(compilePolicy({version:1,defaults,tools:t,rules:[a,b]}),action,c).verdict;
+   expect(v.indexOf(after)).toBeGreaterThanOrEqual(v.indexOf(before));
+   expect(evaluate(compilePolicy({version:1,defaults,tools:t,rules:[b,a]}),action,c).verdict).toBe(after);
+  }
+ });
+ it('distinguishes matching, nonmatching and missing trusted parser attributes',()=>{
+  const p=compilePolicy({version:1,defaults,tools,rules:[{id:'x',when:{class:'read','recipient.domain_not_in':['example.invalid']},effect:'block'}]});
+  expect(evaluate(p,action,{...ctx,attributes:{'recipient.domain':'example.invalid'}}).verdict).toBe('allow');
+  expect(evaluate(p,action,{...ctx,attributes:{'recipient.domain':'other.invalid'}}).verdict).toBe('block');
+  expect(evaluate(p,action,{...ctx,attributes:{'recipient.domain':'INVALID!'}}).verdict).toBe('block');
+  expect(evaluate(p,action,ctx).verdict).toBe('block');
+  expect(evaluate(p,{...action,tool:'db.execute',toolClass:'destructive'},ctx).reasons.at(-1)?.message).toBe('no-match');
+ });
+ it('matches known SQL statement and evaluates nonmatching rule',()=>{
+  const p=compilePolicy({version:1,defaults,tools,rules:[{id:'x',when:{tool:'docs.read','sql.statement':['drop']},effect:'review'}]});
+  expect(evaluate(p,action,{...ctx,attributes:{'sql.statement':'select'}}).verdict).toBe('allow');
+  expect(evaluate(p,action,{...ctx,attributes:{'sql.statement':'drop'}}).verdict).toBe('review');
+  expect(evaluate(p,action,ctx).verdict).toBe('review');
+ });
+ it('rejects invalid policies rather than permitting unknown tools',()=>{
+  for(const patch of [{version:2},{defaults:{...defaults,unknown_tool:'allow'}},{defaults:{...defaults,judge_unavailable:{...defaults.judge_unavailable,execute:'allow'}}},{tools:{...tools,'invalid tool':{class:'read'}}},{rules:Array.from({length:1001},(_,i)=>({id:'r'+i,when:{},effect:'review'}))}])expect(()=>compilePolicy({version:1,defaults,tools,rules:[],...patch})).toThrow();
+ });
+ it('fails closed on forged compiled policy and malformed context',()=>{
+  const p=compilePolicy({version:1,defaults,tools,rules:[]});
+  expect(evaluate({...p},action,ctx).verdict).toBe('block');
+  expect(evaluate(p,action,null).verdict).toBe('block');
+  expect(evaluate(p,action,{...ctx,sessionId:'wrong'}).verdict).toBe('block');
+ });
+});
