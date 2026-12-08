@@ -11,7 +11,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:security": "vitest run evals/phase0/experiment.test.ts evals/phase0/transport.security.test.ts",
+    "test:security": "vitest run evals/phase0/experiment.test.ts evals/phase0/transport.security.test.ts packages/core/src/action.test.ts packages/policy/src/policy.test.ts",
     "phase0:spike": "tsx evals/phase0/cli.ts spike",
     "phase0:benchmark": "tsx evals/phase0/cli.ts benchmark"
   },
@@ -25,6 +25,8 @@
     "tsx": "4.19.4"
   },
   "dependencies": {
-    "@google/genai": "3.2.0"
+    "@google/genai": "3.2.0",
+    "zod": "4.6.7",
+    "yaml": "2.9.1"
   }
 }
