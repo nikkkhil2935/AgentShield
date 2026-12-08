@@ -1,6 +1,6 @@
 # IntentBastion — Phase 1 implementation plan (planning draft)
 
-Status: **DRAFT / BLOCKED BY PHASE 0**. Owner authorized preparation only on 2026-12-08. This document is not authorization to implement or merge Phase 1. Rebase/review this plan against the final Phase 0 report and copy it into the `phase-1` branch only after the amended Phase 0 gate passes and Phase 0 is merged/tagged. Obtain explicit approval of this plan per PRD section 31 before implementation.
+Status: **APPROVED / IMPLEMENTATION IN PROGRESS**. Owner explicitly approved parallel Phase 1 development and this plan on 2026-12-08. Phase 0 remains independently gated. Phase 1 may be implemented only on phase-1; do not merge or tag until both gates pass and Phase 0 is merged/tagged.
 
 Source of truth: [PRD](../PRD.md), especially sections 5, 6, 8–12, 23, 25–26 and 31. IntentBastion is the approved product name; the existing repository remains AgentShield. Local-first; no hosting, paid services, package publication or new Gemini requests are needed.
 
@@ -62,7 +62,7 @@ Measure end-to-end engine evaluation of valid raw Action plus trusted context ag
 
 Required exit gate:
 
-- [ ] Phase 0 amended gate passed and merge/tag verified; plan approved.
+- [ ] Phase 0 amended gate passed and merge/tag verified before Phase 1 merge; plan approved for parallel implementation.
 - [ ] FR-01/02/03 implemented and tested, all four CLI commands and three starter policies working.
 - [ ] Engine branch coverage >=95% for core and policy production code (report per-file/per-package and combined; no exclusions that hide uncovered logic).
 - [ ] No input crashes into Allow; table, property and adversarial tests pass, including immutable hash binding and verdict monotonicity.
@@ -78,4 +78,4 @@ Required exit gate:
 3. Proposed input bounds and reference performance workload.
 4. Dependency versions and canonicalization library selection after official documentation, compatibility and vulnerability checks at implementation time.
 
-No Phase 1 implementation is started by this document. Existing Phase 0 blockers (owner laptop benchmark, timed second label pass, real two-hour adversarial review and final Go/Pivot) must be resolved first. No Phase 1 branch, release or cloud deployment is created.
+Owner approval recorded. Adopt proposed per-tool defaults, input limits and reference workload; choose a discriminated invalid-action Block with null actionHash. No Phase 1 merge or tag until both gates pass. No cloud deployment.
