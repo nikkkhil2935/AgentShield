@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
+import {types} from 'node:util';
 import {z} from 'zod';
 import {snapshotJson,canonicalJson,strictest,toolNameSchema,toolClassSchema,type Json,type ToolClass,type Verdict} from '../../core/src/action.js';
 import {scanArguments} from '../../detectors/src/detectors.js';
@@ -25,9 +26,17 @@ export function parseAnswers(raw:unknown,goal:boolean):Answers{
  return {follows:numberIn(obj(a.follows_untrusted).noul,0,1),sends:numberIn(obj(a.sends_data_out).noul,0,1),destroys:numberIn(obj(a.destroys).noul,0,1),...(goal?{alignment:numberIn(obj(a.alignment).score,0,3)}:{}),tokens:tokens(r)};
 }
 function cleanInput(input:unknown):JudgeInput{
- if(!input||typeof input!=='object')throw new ProviderError('invalid_input');
- // Optional undefined properties are permitted on this typed boundary only; reject accessors/proxies before reading them.
- const copy=snapshotJson(input,131072);
+ if(!input||typeof input!=='object'||types.isProxy(input)||Array.isArray(input))throw new ProviderError('invalid_input');
+ const proto=Object.getPrototypeOf(input);if(proto!==null&&proto!==Object.prototype)throw new ProviderError('invalid_input');
+ const fields:Record<string,unknown>=Object.create(null);
+ for(const key of Reflect.ownKeys(input)){
+  if(typeof key!=='string')throw new ProviderError('invalid_input');
+  const desc=Object.getOwnPropertyDescriptor(input,key);
+  if(!desc||!desc.enumerable||!('value'in desc))throw new ProviderError('invalid_input');
+  if(desc.value===undefined&&['goal','description','untrusted'].includes(key))continue;
+  fields[key]=desc.value;
+ }
+ let copy:Json;try{copy=snapshotJson(fields,131072);}catch{throw new ProviderError('invalid_input');}
  const parsed=inputSchema.safeParse(copy);if(!parsed.success||!Object.hasOwn(copy as object,'args'))throw new ProviderError('invalid_input');return parsed.data;
 }
 function redact(value:unknown):Json{
