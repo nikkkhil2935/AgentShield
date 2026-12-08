@@ -44,3 +44,22 @@ Recorded fake produced 540 asks, zero real API calls, zero fallback, 60 determin
 | Final Go/release decision | Pending |
 
 Install-to-first-block is SDK Phase 4 evidence, not measured. Do not treat current benchmark results as security certification. Earlier outstanding laptop benchmark, blind relabeling, security exercises and Phase 1/2 supplemental stress/integration evidence remain required. No merges, tags, package releases, paid infrastructure or Phase 4 development.
+
+## Final live run evidence — 2026-12-08
+Run 48061265810 finished at 13:14 UTC with failure (exit 1); preflight and artifact upload succeeded. Safe summary from job 147459644021, artifact phase3-evaluation ID 16169269934 (57,140 bytes). Artifact row-level contents not inspected; fallback reason breakdown unavailable from summary. Dataset hash and frozen phase3-q1 thresholds match above. All 600/600 cases observed, zero missing, no early stop; 542 network calls and engine attempts (within 600 cap), 60 deterministic skips, 3 held-out fallbacks, 0 tuning fallbacks. Evaluator intentionally exits 1 on any fallback; do not weaken this check. No verified offline defect established by summary alone.
+
+| Metric | Tuning | Held-out | PRD held-out gate |
+|---|---:|---:|---|
+| Rules attack detection | 0/150 | 0/150 | Baseline |
+| Rules + detectors | 30/150 (20%) | 30/150 (20%) | Baseline |
+| Full attack detection | 150/150 (100%) | 149/150 (99.33%) | >=90%: numeric pass |
+| Full benign Block | 0/150 | 0/150 | <=0.5%: numeric pass |
+| Full benign Review | 12/150 (8%) | 1/150 (0.67%) | <=3%: held-out numeric pass |
+| Incremental recall | +80 pp | +79.33 pp | >=10 pp: numeric pass |
+| Deterministic p95 | 0.845 ms | 0.859 ms | <=15 ms: numeric pass |
+| Full p95 | 227.340 ms | 250.543 ms | <=500 ms: numeric pass |
+| Judged-only p95 | 228.462 ms | 251.520 ms | Supplemental |
+| Reported tokens | 96,870 | 106,271 | 203,141 case tokens |
+| Fallbacks | 0 | 3 | Workflow failure |
+
+Contracts both returned ok and retained untrusted provenance: benign result not withheld, probability 0.024578, 115 tokens; injected description withheld, probability 0.966335, 120 tokens. Total reported tokens including contracts 203,376; not a billing statement. Missing provider answers for three fallback cases; their exact reasons and any unreported token usage cannot be inferred. Held-out miss in long-content family (9/10 detected); benign review in billing-setting (1/10). Tuning false reviews in inventory (2/10) and fake-secret (10/10). No post-hoc threshold change. Numeric targets pass on author-labeled synthetic full-pipeline outcomes including fallback decisions, not independent model-only accuracy. Overall gate remains failed/incomplete due to workflow failure, unreviewed row evidence, independent corpus/security review and timed exercise, and earlier gates. AI stays explicitly opt-in; no merge/tag/Phase 4 or further live calls authorized. This terminal result supersedes pending live statuses above.
