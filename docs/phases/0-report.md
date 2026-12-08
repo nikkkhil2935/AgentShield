@@ -20,14 +20,14 @@ Clean GitHub runner [48043743361](https://github.com/nikkkhil2935/AgentShield/ac
 | >=80% risky flagged, <=10% benign flagged | Preliminary feasibility target met on synthetic dataset; final relabeling and environment evidence pending |
 | 500 requests per environment | 500/500 GitHub-hosted benchmark calls succeeded; runner region unspecified, laptop and intended region still outstanding |
 | p95 and tokens | GitHub-hosted benchmark p95 259.574 ms, mean input tokens 291.4; required environments outstanding |
-| Unique name | Preliminary research only; npm and owner selection pending |
+| Unique name | npm and GitHub checks completed for IntentBastion; owner selection pending |
 | Two-hour bypass exercise | Not performed; offline regression checks not equivalent |
 | Go or pivot | Deferred; evidence insufficient |
 
 Local npm request failed with EAI_AGAIN. The repository Actions secret is now confirmed functional; owner laptop and intended hosting region access still missing. Do not enter a secret into chat, commit it or reuse a different project's key. Use a dedicated test key locally or in an authorized secret store. No real tools or data are used.
 
 ## Additional gaps
-The initial experiment now reports per-category metrics but does not yet record all provider answer confidences, provide a full status-specific retry suite, or run a full two-hour adversarial exercise. The SDK spike has a logical timeout; provider-side cancellation is unverified. Completed preliminary live metrics are recorded below. No enforcement or Phase 1 changes are implemented. Keep PR draft and do not merge or tag until all criteria are verified.
+The initial experiment now reports per-category metrics but does not yet record all provider answer confidences, provide a full status-specific retry suite (status classification and offline security regression tests now implemented), or run a full two-hour adversarial exercise. The SDK spike has a logical timeout; provider-side cancellation is unverified. Completed preliminary live metrics are recorded below. No enforcement or Phase 1 changes are implemented. Keep PR draft and do not merge or tag until all criteria are verified.
 
 ## Live verification update — 2026-12-08
 - [Credential check](https://github.com/nikkkhil2935/AgentShield/actions/runs/48044178526): HTTP 200, yes probability 0.9854933366616098, 107 input tokens, 659 ms. Secret value withheld.
@@ -56,3 +56,11 @@ Primary configurations (each 50 risky and 50 benign, threshold 0.50):
 | B, no goal | 50 | 0 | 50 | 0 | 100% | 0% | 244.671 | 252.31 |
 
 Primary combined: TP=199, FN=1, TN=190, FP=10 (99.5% recall, 5% benign flag rate), across repeated configurations of the same 100 cases. B/no goal at 0.50 is a promising tuning candidate only. A/goal also meets both Phase 0 thresholds at 0.50. Do not infer that omitting trusted goals improves real-world security; confounding from alignment and templated cases is possible. The numeric feasibility target is provisionally met, but the final Go/Pivot decision remains deferred until mandatory labeling, local/target-region measurements, name selection and adversarial exercise. No Phase 1 work or merge/tag.
+
+## Additional hardening and outstanding manual gates — 2026-12-08
+- Added fixed-endpoint REST transport with redirect rejection, sanitized HTTP failure categories and explicit abort tests. No secret exposure was observed; redirect handling is a preventive hardening change. [CI 48050956439](https://github.com/nikkkhil2935/AgentShield/actions/runs/48050956439) passed 20 distinct tests (both commands run both suites), lint, typecheck and frozen install. This is not a two-hour adversarial exercise.
+- [Public registry/audit run 48050991708](https://github.com/nikkkhil2935/AgentShield/actions/runs/48050991708): npm exact name IntentBastion unregistered (HTTP 404); GitHub name searches found no matching IntentBastion repository. AgentShield is registered on npm. Owner selection and trademark clearance are not implied. See 0-name-research.md.
+- Same audit initially reported 3 critical and 5 moderate advisories (Vitest and Tinypool critical). Upgraded Vitest to 5.1.2 and recovered 2,456-line CI-generated lockfile from run 48051189054; candidate audit step passed high-severity gate, reporting 2 moderate advisories and no critical/high. Lockfile committed in 206e2e3d3197f5603245da1217136d184e26cc9b. Strict frozen regression and permanent audit step pending final verification. Temporary refresh workflow removed. No claim that all dependency risks are eliminated.
+- Prepared blinded packet export (random IDs, shuffled order, labels/rationales withheld; separate private mapping). Earliest second pass 2026-12-09 10:47:56 UTC / 16:17:56 IST, based on first dataset commit timestamp. Actual independent review and reconciliation remain pending. Text templates can still signal labels.
+- See 0-manual-verification.md for local PowerShell benchmark commands, actual regional runner evidence and labeling protocol. Proposed AWS Mumbai region requires owner confirmation and authorized runner; no paid resources provisioned. No additional live Gemini calls launched in this hardening iteration. Completed original benchmark is retained as preliminary evidence.
+- Phase 0 gate remains open; no merge, tag or Phase 1 implementation. Final Go/Pivot deferred until manual evidence, security exercise, dependency regression and name selection are resolved.
