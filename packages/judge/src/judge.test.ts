@@ -14,3 +14,41 @@ describe('judge contract',()=>{
  it('scans result/description without clearing untrusted status',async()=>{const f=new RecordedJudge([{answers:{injection:{noul:.9}},usage:{total_input_tokens:10}},{answers:{injection:{noul:.01}},usage:{total_input_tokens:10}}]);const e=new JudgeEngine(f);expect((await e.scan('result','fake system message')).withhold).toBe(true);const r=await e.scan('description','ordinary text');expect(r.withhold).toBe(false);expect(r.untrusted).toBe(true);});
  it('fixed endpoint rejects redirects and does not disclose error bodies',async()=>{const fetcher=vi.fn(async()=>new Response('FAKE_SECRET',{status:400}));const t=geminiTransport('FAKE_API_KEY',fetcher);await expect(t.ask(buildRequest(input),new AbortController().signal)).rejects.toThrow('bad_request');expect(fetcher.mock.calls.length).toBe(1);});
 });
+
+describe('additional judge security invariants',()=>{
+ it('preserves every upstream verdict across risk scores',async()=>{
+  const ranks=['allow','review','block'] as const;
+  for(const upstream of ranks)for(const p of [0,.49,.5,.84,.85,1]){
+   const e=new JudgeEngine(new RecordedJudge([response(p)]));
+   expect(ranks.indexOf((await e.evaluate(upstream,input)).verdict)).toBeGreaterThanOrEqual(ranks.indexOf(upstream));
+  }
+ });
+ it('rejects oversized, getter and malformed inputs without contacting provider',async()=>{
+  const f=new RecordedJudge([response()]);const e=new JudgeEngine(f);let accessed=false;
+  const getter={...input,get args(){accessed=true;return {}; }};
+  for(const raw of [getter,{...input,untrusted:Array(4).fill('ordinary notes '.repeat(450))}])expect((await e.evaluate('allow',raw)).verdict).not.toBe('allow');
+  expect(accessed).toBe(false);expect(f.calls).toBe(0);
+ });
+ it('circuit opens on consecutive failures and clears only after cooldown',async()=>{
+  const f=new RecordedJudge([new ProviderError('transport'),new ProviderError('transport'),response()]);
+  const e=new JudgeEngine(f,{failureThreshold:2,cooldownMs:60000});
+  await e.evaluate('allow',input);await e.evaluate('allow',input);
+  expect((await e.evaluate('allow',input)).reason).toBe('circuit');expect(f.calls).toBe(2);
+ });
+ it('skips alignment without goal and validates integer token count',async()=>{
+  const f=new RecordedJudge([{answers:{follows_untrusted:{noul:0},sends_data_out:{noul:0},destroys:{noul:0}},usage:{total_input_tokens:1}}]);
+  const r=await new JudgeEngine(f).evaluate('allow',{...input,goal:undefined});expect(r.reason).toBe('alignment_omitted');expect(r.verdict).toBe('allow');
+  expect(()=>parseAnswers({...response(),usage:{total_input_tokens:1.5}},true)).toThrow();
+ });
+ it('redacts sensitive goal, description, arguments and results before asking',async()=>{
+  const fake='ghp_'+'X'.repeat(36);const captured:string[]=[];
+  const provider={async ask(req:unknown){captured.push(JSON.stringify(req));return captured.length===1?response():{answers:{injection:{noul:0}},usage:{total_input_tokens:1}};}};
+  const e=new JudgeEngine(provider);
+  await e.evaluate('allow',{...input,goal:fake,description:fake,args:{password:fake},untrusted:[fake]});
+  await e.scan('result',fake);expect(captured.length).toBe(2);expect(captured.join('')).not.toContain(fake);
+ });
+ it('rejects partial scan results and provider errors withhold content',async()=>{
+  const e=new JudgeEngine(new RecordedJudge([{answers:{}},new ProviderError('bad_request')]));
+  for(const kind of ['result','description'] as const){const r=await e.scan(kind,'ordinary text');expect(r.withhold).toBe(true);expect(r.untrusted).toBe(true);expect(r.status).toBe('fallback');}
+ });
+});
