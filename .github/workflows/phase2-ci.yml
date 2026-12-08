@@ -32,3 +32,6 @@ jobs:
       - run: pnpm phase1:coverage
       - run: pnpm phase1:bench
       - run: pnpm phase2:bench
+      - name: Run bounded parser and scanner fuzzing
+        timeout-minutes: 2
+        run: timeout 45s pnpm phase2:fuzz
