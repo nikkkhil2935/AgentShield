@@ -23,4 +23,14 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm test:security
+      - name: Report dependency advisories
+        run: |
+          pnpm audit --json > "$RUNNER_TEMP/audit.json" || true
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          const report = JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/audit.json','utf8'));
+          if (!report.metadata?.vulnerabilities || !report.advisories) throw new Error('Dependency audit response unavailable');
+          for (const a of Object.values(report.advisories)) console.log(JSON.stringify({module:a.module_name,severity:a.severity,advisory:a.github_advisory_id,affected:a.vulnerable_versions,patched:a.patched_versions,paths:a.findings?.flatMap(f=>f.paths??[])}));
+          console.log(JSON.stringify(report.metadata.vulnerabilities));
+          JS
       - run: pnpm audit --audit-level high
