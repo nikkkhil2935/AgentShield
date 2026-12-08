@@ -1,0 +1,37 @@
+name: Phase 3 bounded live Gemini evaluation
+on:
+  push:
+    branches: [phase-3]
+    paths: ['.github/workflows/phase3-live.yml']
+permissions:
+  contents: read
+concurrency:
+  group: phase3-live-evaluation
+  cancel-in-progress: false
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test:security
+      - run: pnpm eval
+      - name: Run synthetic-only contract checks and 600-case evaluation
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: pnpm phase3:live
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: phase3-evaluation
+          path: artifacts/phase3-*.json
+          if-no-files-found: warn
