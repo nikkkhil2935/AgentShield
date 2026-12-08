@@ -1,0 +1,30 @@
+{
+  "name": "agentshield-workspace",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.11.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:security": "vitest run evals/phase0/experiment.test.ts",
+    "phase0:spike": "tsx evals/phase0/cli.ts spike",
+    "phase0:benchmark": "tsx evals/phase0/cli.ts benchmark"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.28.0",
+    "@types/node": "22.15.29",
+    "eslint": "9.28.0",
+    "typescript-eslint": "8.33.1",
+    "typescript": "5.8.3",
+    "vitest": "3.2.0",
+    "tsx": "4.19.4"
+  },
+  "dependencies": {
+    "@google/genai": "3.2.0"
+  }
+}
