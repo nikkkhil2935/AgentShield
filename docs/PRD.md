@@ -6,7 +6,7 @@ Nikhil Mahendra Patil · Draft v1 · 8 December 2026
 
 This is the source of truth for building AgentShield, written for you or a coding agent (Claude Code, Cursor, Codex) to execute one phase at a time. Sections 2 to 23 say **what** to build. Section 24 onwards says **in what order**, how to test and debug it, and when a phase is done.
 
-1. Work on one phase only by default. Owner-approved exception (2026-12-08): Phase 1 may be implemented on a separate phase-1 branch while Phase 0 verification continues independently. Phase 1 must not merge until both phases pass their own exit gates and Phase 0 is merged/tagged. No other parallel phases authorized.
+1. Work on one phase only by default. Owner-approved exception (2026-12-08): Phase 1 may be implemented on a separate phase-1 branch while Phase 0 verification continues independently. Phase 1 must not merge until both phases pass their own exit gates and Phase 0 is merged/tagged. Owner-approved extension: Phase 2 may also be implemented on its own phase-2 branch, stacked on Phase 1. Phase 0 and Phase 1 verification remain independent. Phase 2 must not merge until all three phase gates pass and preceding phases are merged/tagged in order. No Phase 3 or later parallel work is authorized.
 2. This is a security product. When unsure, choose the stricter behaviour and write it down.
 3. Every number marked *initial* is a guess to be replaced with measured data.
 
