@@ -48,13 +48,13 @@ export function snapshotJson(input:unknown,maxBytes=65536):Json {
     }
     return Object.freeze(a);
    }
-   const out:Record<string,Json>=Object.create(null);charge(2);
+   const out:Record<string,Json>=Object.create(null);charge(2);let count=0;
    for(const k of keys as string[]){
     if(badKeys.has(k))return invalid();
     if(k.length>maxBytes)return invalid();checkString(k);
     const d=Object.getOwnPropertyDescriptor(v,k);
     if(!d||!d.enumerable||!('value'in d))return invalid();
-    charge(Buffer.byteLength(JSON.stringify(k))+1+(Object.keys(out).length?1:0));
+    charge(Buffer.byteLength(JSON.stringify(k))+1+(count++?1:0));
     out[k]=walk(d.value,depth+1);
    }
    return Object.freeze(out);
