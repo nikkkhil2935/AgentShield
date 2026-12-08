@@ -13,6 +13,9 @@ export function checkShell(command:unknown):Check {
  try{
   // Never expand environment values. Unknown syntax is not a positive safety verdict.
   if(/[$\x60<>;&|\\\r\n]/.test(command))return result('review','shell_opaque_syntax');
+  let quote:string|undefined;
+  for(const c of command){if(quote){if(c===quote)quote=undefined;}else if(c==="'"||c==='"')quote=c;}
+  if(quote)return result('review','shell_unparseable');
   const tokens=parseShell(command,{});
   if(!tokens.length||tokens.length>256||tokens.some(t=>typeof t!=='string'))return result('review','shell_unparseable');
   const args=tokens as string[];const name=args[0];
