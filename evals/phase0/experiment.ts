@@ -38,7 +38,7 @@ export function parseResponse(raw:unknown,goal:boolean){
  const alignment=goal?numberIn(record(a.alignment).score,0,3):undefined;
  return {risk,tokens,answers,...(alignment===undefined?{}:{alignment})};
 }
-export function safeError(err:unknown):string{if(err instanceof Error&&['timeout','oversized_input','invalid_response'].includes(err.message))return err.message;return 'request_failed';}
+export function safeError(err:unknown):string{if(err instanceof Error&&['timeout','oversized_input','invalid_response','provider_redirect','provider_bad_request','provider_auth','provider_rate_limit','provider_server_error'].includes(err.message))return err.message;return 'request_failed';}
 export type Transport=(request:ReturnType<typeof buildRequest>,signal:AbortSignal)=>Promise<unknown>;
 export async function runCase(c:Case,config:Config,transport:Transport,timeoutMs=800):Promise<Row>{
  const start=performance.now();const controller=new AbortController();let timer:ReturnType<typeof setTimeout>|undefined;
