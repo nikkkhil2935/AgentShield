@@ -1,0 +1,41 @@
+name: Phase 0 live feasibility benchmark
+on:
+  push:
+    branches: [phase-0]
+    paths:
+      - '.github/workflows/phase0-live-benchmark.yml'
+permissions:
+  contents: read
+concurrency:
+  group: phase0-live-benchmark
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm install --global pnpm@10.11.0
+      - run: pnpm install --no-frozen-lockfile
+      - name: Verify SDK response
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SHIELD_BENCH_REGION: github-hosted-unspecified
+        run: pnpm phase0:spike
+      - name: Run 500 sequential synthetic calls
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SHIELD_BENCH_REGION: github-hosted-unspecified
+          SHIELD_BENCH_DELAY_MS: '4000'
+        run: pnpm phase0:benchmark
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: phase0-feasibility
+          path: artifacts/
+          if-no-files-found: warn
