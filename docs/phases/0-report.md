@@ -14,7 +14,7 @@ Clean GitHub runner [48043743361](https://github.com/nikkkhil2935/AgentShield/ac
 ## Gate checklist
 | Requirement | State |
 |---|---|
-| Monorepo and CI | Frozen install and offline checks passed in run 48045281789; final simplified workflow regression pending |
+| Monorepo and CI | Frozen install and offline checks passed in runs 48045281789 and 48045306653 |
 | 100 cases, 50/50 | Initial pass complete; second pass >=24h later pending |
 | 2 question wordings x 2 goal configurations | Implemented, offline tests passed; live comparison not run |
 | >=80% risky flagged, <=10% benign flagged | Not measured |
@@ -37,6 +37,8 @@ The initial experiment now reports per-category metrics but does not yet record 
 
 ## Reproducibility verification — 2026-12-08
 - [Frozen installation run 48045281789](https://github.com/nikkkhil2935/AgentShield/actions/runs/48045281789): lockfile up to date, resolution skipped; pnpm 10.11.0 installation completed in 1.4 s. Lint and typecheck succeeded; both test commands passed the same 10 tests. No distinct second security suite is claimed.
-- [Strict frozen-only CI run 48045306653](https://github.com/nikkkhil2935/AgentShield/actions/runs/48045306653): regression run started after temporary export removal; inspect final conclusion before marking complete.
+- [Strict frozen-only CI run 48045306653](https://github.com/nikkkhil2935/AgentShield/actions/runs/48045306653): completed successfully; all steps including frozen installation, lint, typecheck and both test commands passed.
 - Live run 48044467053 remains active; no cancellation, duplication or threshold conclusion. Its dataset and code snapshot predate the recovered lockfile. Preserve this provenance when interpreting results.
 - Dataset limitation: label-specific templates and obvious intent descriptions can inflate apparent accuracy; results are feasibility tuning evidence, not independent held-out evaluation. Blind relabeling must hide IDs containing labels, labels and rationales; do not claim an independent human pass without evidence.
+
+The active live workflow used bootstrap dependency installation; do not modify its trigger path or launch a new run while active. Future authorized benchmark runs should use the frozen lockfile. Phase 0 remains open; no merge, tag, or Phase 1 changes.
