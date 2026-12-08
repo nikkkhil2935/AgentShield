@@ -107,7 +107,7 @@ export function scanArguments(input:unknown,options:ScanOptions):ScanResult {
     }
    }
    scan(text,0);
-   if(contextKey&&/^(?:api[_ -]?key|secret|token|password|authorization|credential)$/i.test(contextKey)&&text.length>=1){
+   if(contextKey&&/^(?:api[_ -]?key|secret|token|password|authorization|credential)$/i.test(normalize(contextKey))&&text.length>=1){
     record('secret_field',path,options.leaving?'block':'allow');best={kind:'SECRET',value:text,detector:'secret_field'};masked=true;
    }
    return {value:masked&&best?placeholder(best.kind,best.value):text,sensitive:masked};
