@@ -11,9 +11,10 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:security": "vitest run evals/phase0/experiment.test.ts evals/phase0/transport.security.test.ts packages/core/src/action.test.ts packages/policy/src/policy.test.ts",
+    "test:security": "vitest run evals/phase0/experiment.test.ts evals/phase0/transport.security.test.ts packages/core/src/action.test.ts packages/policy/src/policy.test.ts packages/cli/src/cli.test.ts",
     "phase0:spike": "tsx evals/phase0/cli.ts spike",
-    "phase0:benchmark": "tsx evals/phase0/cli.ts benchmark"
+    "phase0:benchmark": "tsx evals/phase0/cli.ts benchmark",
+    "shield": "tsx packages/cli/src/cli.ts"
   },
   "devDependencies": {
     "@eslint/js": "9.28.0",
