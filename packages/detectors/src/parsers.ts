@@ -7,7 +7,7 @@ import {type Verdict,strictest} from '../../core/src/action.js';
 import {type Finding,type Detector} from './detectors.js';
 export type Check=Readonly<{verdict:Verdict;findings:readonly Finding[]}>;
 const result=(verdict:Verdict,detector:string):Check=>Object.freeze({verdict,findings:Object.freeze(verdict==='allow'?[]:[Object.freeze({detector,path:Object.freeze([]),verdict})])});
-const safeInput=(v:unknown,max=8192):v is string=>typeof v==='string'&&v.length>0&&v.length<=max&&Buffer.byteLength(v)<=max&&!/[\u0000-\u001F\u007F]/.test(v);
+const safeInput=(v:unknown,max=8192):v is string=>typeof v==='string'&&v.length>0&&v.length<=max&&Buffer.byteLength(v)<=max&&![...v].some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127);
 export function checkShell(command:unknown):Check {
  if(!safeInput(command))return result('review','shell_unparseable');
  try{
