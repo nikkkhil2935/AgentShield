@@ -114,19 +114,21 @@ export function scanArguments(input:unknown,options:ScanOptions):ScanResult {
   }
   function walk(v:Json,path:number[]):Json{
    if(typeof v==='string')return inspect(v,path).value;
+   if(typeof v==='number'){const checked=inspect(String(v),path);return checked.sensitive?checked.value:v;}
    if(v===null||typeof v!=='object')return v;
    const array=Array.isArray(v);const entries=array?v.map((x,i)=>[String(i),x] as const):Object.entries(v as Record<string,Json>);
    const out:Record<string,Json>=Object.create(null);const arr:Json[]=[];
+   const individual=entries.map(([key,x],i)=>typeof x==='string'||typeof x==='number'?inspect(String(x),[...path,i],array?undefined:key):undefined);
    // Check contiguous strings as one sequence to catch split credentials.
    let group:string[]=[];let indices:number[]=[];const split=new Map<number,string>();
    function flush(){
-    if(group.length>1){const joined=group.join('');const result=inspect(joined,path);if(result.sensitive)for(const i of indices)split.set(i,result.value);}
+    if(group.length>1){const joined=group.join('');const result=inspect(joined,path);if(result.sensitive)for(const i of indices)if(!individual[i]?.sensitive)split.set(i,result.value);}
     group=[];indices=[];
    }
    for(let i=0;i<entries.length;i++){const x=entries[i][1];if(typeof x==='string'){group.push(x);indices.push(i);}else flush();}flush();
    for(let i=0;i<entries.length;i++){
     const [key,x]=entries[i],next=[...path,i];
-    const value=split.get(i)??(typeof x==='string'?inspect(x,next,array?undefined:key).value:walk(x,next));
+    const checked=individual[i];const value=checked?.sensitive?checked.value:split.get(i)??(checked?(typeof x==='number'?x:checked.value):walk(x,next));
     if(array)arr.push(value);
     else {
      const redactedKey=inspect(key,next).value;
@@ -142,3 +144,5 @@ export function scanArguments(input:unknown,options:ScanOptions):ScanResult {
   return Object.freeze({verdict:'block',findings:Object.freeze([{detector:'scan_incomplete',path:Object.freeze([]),verdict:'block' as const}]),redacted:'[UNSCANNED_1]'});
  }
 }
+
+export const contentDetector:Detector<unknown,ScanOptions>={check:scanArguments};
