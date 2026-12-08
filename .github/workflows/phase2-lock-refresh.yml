@@ -1,4 +1,4 @@
-name: Phase 2 patched dependency lock refresh
+name: Phase 2 final candidate dependency lock refresh
 on:
   push:
     branches: [phase-2]
