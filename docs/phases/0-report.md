@@ -18,7 +18,7 @@ Clean GitHub runner [48043743361](https://github.com/nikkkhil2935/AgentShield/ac
 | 100 cases, 50/50 | Initial pass complete; second pass >=24h later pending |
 | 2 question wordings x 2 goal configurations | Four live configurations evaluated, 100 primary cases each |
 | >=80% risky flagged, <=10% benign flagged | Preliminary feasibility target met on synthetic dataset; final relabeling and environment evidence pending |
-| 500 requests per environment | 500/500 GitHub-hosted benchmark calls succeeded; runner region unspecified, laptop and intended region still outstanding |
+| 500 requests per environment | 500/500 GitHub-hosted calls succeeded; laptop benchmark outstanding; owner-approved deployment-region deferral |
 | p95 and tokens | GitHub-hosted benchmark p95 259.574 ms, mean input tokens 291.4; required environments outstanding |
 | Unique name | IntentBastion approved by owner; recorded npm/GitHub checks complete |
 | Two-hour bypass exercise | Not performed; offline regression checks not equivalent |
@@ -68,5 +68,8 @@ Primary combined: TP=199, FN=1, TN=190, FP=10 (99.5% recall, 5% benign flag rate
 ## Owner decisions and Windows setup blocker — 2026-12-08
 - Owner selected IntentBastion. Product README and naming record updated on phase-0. Repository name retained for existing references; no publish or rename.
 - Laptop transcript at commit 9b4881aadd8550f4981b4c5739074a6c5fcdc8c1 shows global pnpm installation succeeded, but the command resolved to a broken Corepack shim referencing missing C:\\Program Files\\nodejs\\node_modules\\corepack\\dist\\pnpm.js under Node 26.13.1. Neither dependency installation nor benchmark succeeded. No local API result is claimed. The manual guide now invokes the globally installed pnpm.cjs via node.exe, bypassing that shim; user execution is needed to verify it. Node 22 was used in CI.
-- Owner requests no AWS/cloud deployment now. Proposed local-first amendment: actual laptop 500-call run plus the already completed GitHub-hosted 500-call run (region unspecified), with specific deployment-region measurement deferred to a pre-deployment gate. The exact amendment is pending owner acceptance; original gate is not silently waived. No paid infrastructure or duplicate benchmark created.
-- Remaining mandatory evidence: laptop run, region gate or explicitly accepted amendment, second label pass, timed security exercise, final Go/Pivot and remaining security review. Phase 1 remains blocked.
+- Owner requests no AWS/cloud deployment now. Proposed local-first amendment: actual laptop 500-call run plus the already completed GitHub-hosted 500-call run (region unspecified), with specific deployment-region measurement deferred to a pre-deployment gate. Owner explicitly approved the amendment on 2026-12-08. The PRD and plan are updated; region-specific measurement is mandatory before deployment, not a Phase 0 blocker. No paid infrastructure or duplicate benchmark created.
+- Remaining mandatory evidence: laptop run, second label pass, timed security exercise, final Go/Pivot and remaining security review. Phase 1 remains blocked.
+
+## Approved local-first amendment — 2026-12-08
+Owner explicitly approved the completed GitHub-hosted 500-call run plus the actual laptop 500-call run as the two Phase 0 environments, with region-specific measurements deferred to pre-deployment. The original region-specific requirement is superseded by this documented amendment; no numeric accuracy, sample count, review, timed security, CI or Go/Pivot requirement is relaxed. The laptop setup failure remains unresolved until user provides a successful run or actual errors. IntentBastion naming is complete. Phase 1 remains locked.
