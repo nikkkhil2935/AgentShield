@@ -11,3 +11,35 @@ describe('action integrity',()=>{
  it('rejects excessive depth and size',()=>{let value:unknown=0;for(let i=0;i<34;i++)value=[value];expect(()=>snapshotJson(value)).toThrow();expect(()=>snapshotJson('x'.repeat(65537))).toThrow();});
  it('uses strictest verdict',()=>{expect(strictest('allow','block','review')).toBe('block');expect(strictest()).toBe('allow');});
 });
+
+describe('canonical boundary cases',()=>{
+ it('serializes primitive and array values using JSON number and string semantics',()=>{
+  expect(canonicalJson(snapshotJson([null,true,false,-0,1.5,'🌊',{z:1,a:2}]))).toBe('[null,true,false,0,1.5,"🌊",{"a":2,"z":1}]');
+  expect(canonicalJson(snapshotJson({'10':'ten','2':'two'}))).toBe('{"10":"ten","2":"two"}');
+ });
+ it('enforces encoded byte limits, including punctuation and keys',()=>{
+  expect(snapshotJson('é',4)).toBe('é');expect(()=>snapshotJson('é',3)).toThrow();
+  expect(()=>snapshotJson({'long-key':0},4)).toThrow();
+  expect(()=>snapshotJson([1,2,3],5)).toThrow();
+ });
+ it('rejects symbol keys, hidden fields, oversized collections and array accessors',()=>{
+  let invoked=false;
+  const array=[1];Object.defineProperty(array,'0',{get(){invoked=true;return 1},enumerable:true});
+  const hidden=Object.defineProperty({},'hidden',{value:1,enumerable:false});
+  for(const v of [{[Symbol('x')]:1},hidden,array,Array.from({length:20001},()=>0),Object.fromEntries(Array.from({length:20001},(_,i)=>['k'+i,0]))])expect(()=>snapshotJson(v,262144)).toThrow();
+  expect(invoked).toBe(false);
+ });
+ it('rejects disguised sparse arrays and accepts repeated noncyclic objects',()=>{
+  const sparse=new Array(1);Object.defineProperty(sparse,'fake',{value:1,enumerable:true});
+  expect(()=>snapshotJson(sparse)).toThrow();
+  const child={n:1};expect(snapshotJson([child,child])).toEqual([{n:1},{n:1}]);
+ });
+ it('takes goal from trusted context and verifies supplied identity and arguments',()=>{
+  const ctx={...context,userGoal:'trusted goal'};
+  expect(normalizeAction(raw,ctx,'read').userGoal).toBe('trusted goal');
+  expect(normalizeAction({...raw,userGoal:'trusted goal'},ctx,'read').userGoal).toBe('trusted goal');
+  const {args: _args,...missing}=raw;void _args;
+  expect(()=>normalizeAction(missing,context,'read')).toThrow();
+  expect(()=>normalizeAction({...raw,sessionId:'other'},context,'read')).toThrow();
+ });
+});
