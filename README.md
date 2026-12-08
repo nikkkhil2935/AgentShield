@@ -1,10 +1,12 @@
-# AgentShield (codename)
+# IntentBastion
+
+Formerly codenamed AgentShield; the GitHub repository retains its original name for now.
 
 AI agent action firewall research. Phase 0 is a non-executing feasibility experiment; no security enforcement is implemented yet.
 
 ## Setup
 
-Node.js 22+ and pnpm 10.11.0. Install dependencies with `pnpm install`; the initial lockfile must be committed before a reproducible release. Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:security`.
+Node.js 22+ and pnpm 10.11.0. Install dependencies with `pnpm install`; use the committed lockfile with `pnpm install --frozen-lockfile`. For Windows Corepack shim errors, see the [manual verification guide](docs/phases/0-manual-verification.md). Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:security`.
 
 ## Live experiment
 
