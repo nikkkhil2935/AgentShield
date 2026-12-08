@@ -52,7 +52,7 @@ function direct(s:string,canaries:readonly string[]):Hit[] {
 }
 const decoder=new TextDecoder('utf-8',{fatal:true});
 function decodeBuffer(buffer:Buffer):string|null {
- try{const result=decoder.decode(buffer);return /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(result)?null:result;}catch{return null;}
+ try{const result=decoder.decode(buffer);for(const c of result){const n=c.charCodeAt(0);if(n<32&&n!==9&&n!==10&&n!==13)return null;}return result;}catch{return null;}
 }
 function decodedCandidates(s:string):string[]{
  const out:string[]=[];
