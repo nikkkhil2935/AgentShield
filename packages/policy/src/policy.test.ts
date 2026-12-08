@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {compilePolicy,loadPolicy,evaluate} from './policy.js';
+import {compilePolicy,loadPolicy,evaluate,evaluateWithSnapshot} from './policy.js';
 const defaults={unknown_tool:'review',judge_unavailable:{read:'allow',write:'review',external:'review',destructive:'block',execute:'block'}};
 const tools={'docs.read':{class:'read',default:'allow'},'db.execute':{class:'destructive'}};
 const action={id:'a',agentId:'agent',sessionId:'s',tool:'docs.read',toolClass:'read',args:{},createdAt:'2026-12-08T00:00:00Z'};
@@ -54,5 +54,23 @@ describe('extended security invariants',()=>{
   expect(evaluate({...p},action,ctx).verdict).toBe('block');
   expect(evaluate(p,action,null).verdict).toBe('block');
   expect(evaluate(p,action,{...ctx,sessionId:'wrong'}).verdict).toBe('block');
+ });
+});
+
+describe('untrusted and unsupported context boundaries',()=>{
+ it('does not provide an executable snapshot for an unknown tool',()=>{
+  const p=compilePolicy({version:1,defaults,tools,rules:[]});
+  const result=evaluateWithSnapshot(p,{...action,tool:'unknown.read'},ctx);
+  expect(result.decision.verdict).toBe('review');expect(result.snapshot).toBeNull();
+ });
+ it('treats unrecognized SQL parser output as unknown, not a clean match failure',()=>{
+  const p=compilePolicy({version:1,defaults,tools,rules:[{id:'x',when:{tool:'docs.read','sql.statement':['drop']},effect:'block'}]});
+  expect(evaluate(p,action,{...ctx,attributes:{'sql.statement':'unrecognized'}}).verdict).toBe('block');
+  expect(()=>compilePolicy({version:1,defaults,tools,rules:[{id:'x',when:{'sql.statement':['typo']},effect:'block'}]})).toThrow();
+ });
+ it('rejects policy resource limits',()=>{
+  const tooMany=Object.fromEntries(Array.from({length:1001},(_,i)=>['tool.t'+i,{class:'read'}]));
+  expect(()=>compilePolicy({version:1,defaults,tools:tooMany,rules:[]})).toThrow();
+  expect(()=>loadPolicy('x'.repeat(262145))).toThrow();
  });
 });
